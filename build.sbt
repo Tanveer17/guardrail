@@ -79,12 +79,11 @@ addCommandAlias("checkFormatting", "; scalafmtCheckAll ; " + (scalaFrameworks ++
 addCommandAlias("testSuite", "; test ; runtimeScalaSuite ; runtimeJavaSuite ; microsite/compile")
 addCommandAlias("compileSamples", (scalaFrameworks ++ javaFrameworks).map(x => s"sample-${x.projectName}/Test/compile").mkString("; "))
 
-resolvers ++= Resolver.sonatypeOssRepos("releases")
-
 publishMavenStyle := true
 
 val javaSampleSettings = Seq(
     Test / testOptions += Tests.Argument(TestFrameworks.JUnit, "-a", "-v"),
+    Test / testOptions += Tests.Setup(() => System.setProperty("net.bytebuddy.experimental", "true")),
     javacOptions ++= Seq(
       "-Xlint:all"
     ),

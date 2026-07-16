@@ -10,12 +10,12 @@ object scalaHttp4s {
   val circeVersion           = "0.14.6"
   val javaxAnnotationVersion = "1.3.2"
   val jaxbApiVersion         = "2.3.1"
-  val scalatestVersion       = "3.2.18"
+  val scalatestVersion       = "3.2.20"
 
   val dependenciesV0_22 = {
     val catsEffectVersion      = "2.5.4"
     val http4sVersion          = "0.22.7"
-    val refinedVersion         = "0.11.0"
+    val refinedVersion         = "0.11.4"
 
     Seq(
       "javax.annotation" %  "javax.annotation-api"  % javaxAnnotationVersion, // for jdk11
@@ -40,7 +40,7 @@ object scalaHttp4s {
     val catsEffectVersion      = "3.5.3"
     val http4sVersion          = "0.23.24"
     val http4sBlazeVersion     = "0.23.15"
-    val refinedVersion         = "0.11.0"
+    val refinedVersion         = "0.11.4"
 
     Seq(
       "javax.annotation" %  "javax.annotation-api"  % javaxAnnotationVersion, // for jdk11

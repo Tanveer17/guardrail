@@ -8,7 +8,6 @@ import com.github.sbt.git.SbtGit._
 import com.github.sbt.git.SbtGit.GitKeys.gitReader
 import wartremover.WartRemover.autoImport._
 import scalafix.sbt.ScalafixPlugin.autoImport._
-import xerial.sbt.Sonatype.autoImport._
 import sbtversionpolicy.SbtVersionPolicyPlugin.autoImport._
 
 object Build {
@@ -83,7 +82,7 @@ object Build {
     organization := "dev.guardrail",
     licenses += ("MIT", url("http://opensource.org/licenses/MIT")),
 
-    crossScalaVersions := Seq("2.12.18", "2.13.12"),
+    crossScalaVersions := Seq("2.12.18", "2.13.18"),
     scalaVersion := "2.12.18",
 
     // early-semver was a mistake. We already have early-semver guaratees during CI, but including this in the publishing POM
@@ -94,6 +93,7 @@ object Build {
       "-Xfatal-warnings",
       "-Ydelambdafy:method",
       "-Yrangepos",
+      "-release:17",
       // "-Ywarn-unused-import",  // TODO: Enable this! https://github.com/guardrail-dev/guardrail/pull/282
       "-feature",
       "-unchecked",
@@ -101,16 +101,23 @@ object Build {
       "-encoding",
       "utf8"
     ),
+    javacOptions ++= Seq("--release", "17"),
     Test / scalacOptions -= "-Xfatal-warnings",
     Compile / console / scalacOptions -= "-Xfatal-warnings",
     Compile / consoleQuick / scalacOptions -= "-Xfatal-warnings",
     scalacOptions ++= ifScalaVersion(_ <= 11)(List("-Xexperimental")).value,
     scalacOptions ++= ifScalaVersion(_ == 12)(List("-Ypartial-unification")).value,
     Test / parallelExecution := true,
-    addCompilerPlugin("org.typelevel" % "kind-projector"  % "0.13.2" cross CrossVersion.full),
+    ScoverageKeys.coverageScalacPluginVersion := {
+      CrossVersion.partialVersion(scalaVersion.value) match {
+        case Some((2, 12)) if scalaVersion.value == "2.12.16" => "2.3.0"
+        case _                                                => "2.5.2"
+      }
+    },
+    wartremoverCrossVersion := CrossVersion.binary,
+    addCompilerPlugin("org.typelevel" % "kind-projector"  % "0.13.4" cross CrossVersion.full),
     addCompilerPlugin("com.olegpy" %% "better-monadic-for" % "0.3.1"),
     addCompilerPlugin(scalafixSemanticdb),
-    sonatypeCredentialHost := "s01.oss.sonatype.org",
   )
 
   def commonModule(moduleSegment: String) =
