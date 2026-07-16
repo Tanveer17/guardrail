@@ -10,6 +10,7 @@ import dev.guardrail.terms.framework.FrameworkTerms
 import dev.guardrail.terms.protocol.StrictProtocolElems
 import io.swagger.v3.oas.models.Operation
 import io.swagger.v3.oas.models.Components
+import io.swagger.v3.oas.models.responses.ApiResponse
 
 class Response[L <: LA](
     val statusCodeName: L#TermName,
@@ -41,11 +42,22 @@ object Responses {
   ): F[Responses[L]] = Sw.log.function("getResponses") {
     import Sc.{ pureTermName, pureTypeName, widenTypeName, formatMethodArgName }
     import Fw.lookupStatusCode
+
+    // swagger-parser no longer inlines `$ref: '#/components/responses/...'` under setResolve(true)
+    // (2.1.19 did, 2.1.45 leaves the stub), so dereference component responses ourselves.
+    val componentResponses: Map[String, ApiResponse] =
+      components.flatDownField("responses", _.getResponses).unwrapTracker.value.toMap
+    def dereference(resp: Tracker[ApiResponse]): Tracker[ApiResponse] =
+      resp.downField("$ref", _.get$ref()).unwrapTracker.filter(_.startsWith("#/components/responses/")).fold(resp) { ref =>
+        componentResponses.get(ref.stripPrefix("#/components/responses/")).fold(resp)(Tracker.cloneHistory(resp, _))
+      }
+
     for {
       responses <- Sw.getResponses(operationId, operation)
 
       instances <- responses
-        .traverse { case (key, resp) =>
+        .traverse { case (key, rawResp) =>
+          val resp = dereference(rawResp)
           for {
             httpCode <- lookupStatusCode(Tracker.cloneHistory(resp, key))
             (statusCode, statusCodeName) = httpCode
