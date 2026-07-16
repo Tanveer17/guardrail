@@ -177,7 +177,7 @@ class OpenAPIGenerator[L <: LA] extends OpenAPITerms[L, Target] {
   override def extractMutualTLSSecurityScheme(schemeName: String, securityScheme: Tracker[SwSecurityScheme], tpe: Option[L#Type]) =
     Target.pure(MutualTLSSecurityScheme[L](tpe))
 
-  override def getClassName(operation: Tracker[Operation], vendorPrefixes: List[String], tagBehaviour: TagsBehaviour) =
+  override def getClassName(operation: Tracker[Operation], vendorPrefixes: List[String], tagBehaviour: TagsBehaviour, scalaVersion: ScalaVersion) =
     Target.log.function("getClassName")(for {
       _ <- Target.log.debug(s"Args: ${operation.unwrapTracker.showNotNull}")
 
@@ -194,7 +194,13 @@ class OpenAPIGenerator[L <: LA] extends OpenAPITerms[L, Target] {
                     .toNel
                     .indexedCosequence
                     .map { tags =>
-                      tags.unwrapTracker.toList
+                      // Tags are free-form prose and are used verbatim as package segments on Scala 2 for
+                      // compatibility with existing consumers. Scala 3 warns that such package names "will be
+                      // encoded on the classpath, and can lead to undefined behaviour", so for that target
+                      // normalize each tag into a valid package segment. formatTypeName is idempotent over
+                      // toCamelCase, so class names are unchanged.
+                      if (scalaVersion.isScala3) tags.unwrapTracker.toList.map(_.toCamelCase)
+                      else tags.unwrapTracker.toList
                     }
                 case TagsBehaviour.TagsAreIgnored =>
                   None

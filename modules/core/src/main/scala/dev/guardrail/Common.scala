@@ -114,7 +114,7 @@ object Common {
       routes           <- extractOperations(paths, requestBodies, globalSecurityRequirements)
       prefixes         <- Cl.vendorPrefixes()
       securitySchemes  <- extractSecuritySchemes(spec.unwrapTracker, prefixes)
-      classNamedRoutes <- routes.traverse(route => getClassName(route.operation, prefixes, context.tagsBehaviour).map(_ -> route))
+      classNamedRoutes <- routes.traverse(route => getClassName(route.operation, prefixes, context.tagsBehaviour, context.scalaVersion).map(_ -> route))
       groupedRoutes = classNamedRoutes
         .groupMap(_._1)(_._2)
         .toList
